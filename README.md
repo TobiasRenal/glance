@@ -79,6 +79,8 @@ Glance hanya berjalan satu kali per sesi Windows. Sebelum menjalankan build baru
 
 ## Versi dan pembaruan
 
+Setelah instalasi selesai, layar **Glance berhasil diinstal** muncul sekali. Pilih **Mulai gunakan Glance** atau tekan Enter untuk membuka widget. Saat dibuka lagi atau setelah diperbarui, Glance langsung menampilkan desktop seperti biasa.
+
 <img src="docs/preview/settings-3.png" width="285" alt="Halaman Tentang Glance">
 
 Versi aplikasi ada di **Pengaturan → Tentang**. Versi yang dipasang lewat installer memeriksa GitHub saat dibuka dan setiap hari selama aktif. Kalau ada versi baru, Glance mengunduhnya di latar belakang dan memasangnya saat aplikasi dibuka ulang. Build lokal dan paket portabel bisa dijalankan tanpa pemeriksaan otomatis.

@@ -5,10 +5,13 @@ namespace Glance;
 
 internal static class Program
 {
+    internal static bool FirstRun { get; private set; }
+
     [STAThread]
     public static void Main()
     {
         VelopackApp.Build()
+            .OnFirstRun(_ => FirstRun = true)
             .OnBeforeUninstallFastCallback(_ =>
             {
                 try { LoginStartup.Set(false); }

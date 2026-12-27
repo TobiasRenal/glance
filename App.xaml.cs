@@ -20,7 +20,7 @@ public partial class App : Application
     {
         // Both legacy and current builds use the same settings and must not run together.
         instance = new Mutex(false, @"Local\BatteryWidget.795CA175-003B-4580-AAF2-CEFFEF067D77", out bool first);
-        if (!first)
+        if (!first && !Program.FirstRun)
         {
             Shutdown();
             return;
@@ -30,7 +30,20 @@ public partial class App : Application
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         Timeline.DesiredFrameRateProperty.OverrideMetadata(typeof(Timeline), new PropertyMetadata(60));
         base.OnStartup(e);
+        if (Program.FirstRun)
+        {
+            // Closing the welcome dialog must not terminate the dispatcher before the widgets start.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var welcome = new WelcomeWindow();
+            bool start = welcome.ShowDialog() == true;
+            if (!start || !first)
+            {
+                Shutdown();
+                return;
+            }
+        }
         MainWindow = new MainWindow();
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         MainWindow.Show();
         Updates.Start();
         if (System.Array.IndexOf(e.Args, "--add-clock") >= 0)

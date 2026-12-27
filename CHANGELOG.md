@@ -2,6 +2,8 @@
 
 ## 0.1.0-beta · Belum dirilis
 
+- Setelah instalasi berhasil, klik **Mulai gunakan Glance** untuk membuka widget. Layar selamat datang hanya muncul saat pertama kali dibuka oleh installer.
+
 - Pilih Baterai, Kalender dan tugas, Cuaca, atau Jam. Geser, rapikan, dan ubah ukurannya langsung dari desktop.
 - Lihat baterai laptop dan perangkat Bluetooth yang didukung Windows.
 - Simpan tugas lokal, cek prakiraan dan kondisi udara, atau lihat jam di empat kota.
