@@ -1,6 +1,6 @@
 # Catatan perubahan
 
-## 0.1.0-beta · Belum dirilis
+## 0.1.0-beta · 28 Desember 2026
 
 - Setelah instalasi berhasil, klik **Mulai gunakan Glance** untuk membuka widget. Layar selamat datang hanya muncul saat pertama kali dibuka oleh installer.
 
