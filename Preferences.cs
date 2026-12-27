@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {
@@ -131,13 +131,6 @@ public partial class MainWindow
         if (light != lightMode) ApplyTheme(light);
     }
 
-    private void SetFollowWindows(bool enabled)
-    {
-        settings = settings with { FollowWindowsTheme = enabled };
-        ApplyTheme(ResolveTheme());
-        SavePreferences();
-    }
-
     private void ApplyTheme(bool light)
     {
         lightMode = light;
@@ -173,11 +166,11 @@ public partial class MainWindow
         SavePreferences();
     }
 
-    private void ChangeTheme(bool light)
+    private void ChangeTheme(int selection)
     {
-        if (settings.FollowWindowsTheme) return;
-        settings = settings with { Light = light };
-        ApplyTheme(settings.Light);
+        settings = settings with { FollowWindowsTheme = selection == 2,
+            Light = selection == 2 ? settings.Light : selection == 1 };
+        ApplyTheme(ResolveTheme());
         SavePreferences();
     }
 
@@ -216,6 +209,7 @@ public partial class MainWindow
         StopSnap();
         alertTimer.Stop();
         alerts?.Close();
+        ResetDetection();
         WeatherCache.Clear();
         settings = new WidgetSettings();
         SetEditing(false);

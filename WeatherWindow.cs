@@ -9,7 +9,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal sealed partial class WeatherWindow : Window
 {
@@ -22,6 +22,7 @@ internal sealed partial class WeatherWindow : Window
         BorderBrush = new SolidColorBrush(Color.FromArgb(95,255,255,255))
     };
     private readonly DispatcherTimer timer = new();
+    private readonly DispatcherTimer skyClock = new() { Interval = TimeSpan.FromMinutes(1) };
     private CancellationTokenSource? pending;
     private Weather.Snapshot? data;
     private WeatherCity? city;
@@ -53,20 +54,21 @@ internal sealed partial class WeatherWindow : Window
             MainWindow.MakePassive(hwnd);
             HwndSource.FromHwnd(hwnd)?.AddHook(Messages);
         };
-        Loaded += (_, _) => { Motion.Fit(); Refresh(); };
+        Loaded += (_, _) => { Motion.Fit(); Refresh(); skyClock.Start(); };
+        skyClock.Tick += (_, _) => UpdateSkyTime();
         DpiChanged += (_, _) => Dispatcher.InvokeAsync(Motion.Fit);
         MouseRightButtonUp += (_, _) => host.WidgetMenu(this);
         MouseEnter += (_, _) => WidgetFeedback.Fade(card,1,140);
         MouseLeave += (_, _) => WidgetFeedback.Fade(card,.94,190);
         timer.Tick += (_, _) => Refresh();
-        Closed += (_, _) => { timer.Stop(); pending?.Cancel(); StopSky(); };
+        Closed += (_, _) => { skyClock.Stop(); timer.Stop(); pending?.Cancel(); StopSky(); };
     }
 
     private IntPtr Messages(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
         if (msg == 0x21) { handled = true; return new IntPtr(3); }
         if (msg == 0x7E || (msg == 0x1A && (int)w == 47)) Dispatcher.InvokeAsync(Motion.Fit);
-        if (msg == 0x218 && (int)w is 7 or 18) Dispatcher.InvokeAsync(Refresh);
+        if (msg == 0x1E || (msg == 0x218 && (int)w is 7 or 18)) Dispatcher.InvokeAsync(Refresh);
         return IntPtr.Zero;
     }
 
@@ -75,7 +77,7 @@ internal sealed partial class WeatherWindow : Window
         Motion.Stop();
         bool changed = layout != value;
         layout = value;
-        Width = value is WeatherLayout.Summary or WeatherLayout.Sun ? WidgetSettings.RowHeight : WidgetSettings.DoubleWidth;
+        Width = value is WeatherLayout.Summary or WeatherLayout.Sun or WeatherLayout.Air ? WidgetSettings.RowHeight : WidgetSettings.DoubleWidth;
         Height = value == WeatherLayout.Daily ? WidgetSettings.DoubleWidth : WidgetSettings.RowHeight;
         if (!IsVisible) return;
         UpdateLayout();
@@ -89,6 +91,7 @@ internal sealed partial class WeatherWindow : Window
         timer.Stop();
         pending?.Cancel();
         if (!IsVisible) return;
+        host.CheckLocation();
         if (host.City != city)
         {
             city = host.City;
@@ -121,12 +124,14 @@ internal sealed partial class WeatherWindow : Window
         timer.Start();
     }
 
-    private void Draw()
+    private void Draw(DateTime? local = null)
     {
         face.Children.Clear();
-        ApplySky();
+        ApplySky(local);
         AnimateSky();
-        card.ToolTip = $"{city} · Open-Meteo · °C" + (data == null ? "" : $" · {data.Current.Time:dd/MM HH:mm}");
+        var unit = host.UseFahrenheit ? "°F" : "°C";
+        card.ToolTip = $"{city} · Open-Meteo · {unit}" + (data == null ? "" :
+            $" · {data.Current.Time:dd/MM HH:mm}\n{Details(data.Current)}\nKualitas udara · CAMS / Open-Meteo");
         if (data == null)
         {
             DrawIcon(Width/2-16,Height/2-54,2,false);
@@ -142,6 +147,7 @@ internal sealed partial class WeatherWindow : Window
             return;
         }
         if (layout == WeatherLayout.Sun) SunCard(data);
+        else if (layout == WeatherLayout.Air) AirCard(data.Current);
         else Forecast(data);
         if (stale) Label($"Cache · {data.Current.Time:dd/MM HH:mm}",8,Height-20,11,Width-18,TextAlignment.Center);
     }
@@ -156,13 +162,24 @@ internal sealed partial class WeatherWindow : Window
     private void Label(string value, double x, double y, double size, double width,
         TextAlignment align = TextAlignment.Left, double alpha = 1)
     {
+        if (size >= 32)
+        {
+            Put(new DisplayNumber { Text = value, FontSize = size, Width = width, Foreground = Foreground,
+                FontFamily = (FontFamily)FindResource("WidgetDisplay"), Opacity = alpha,
+                FontWeight = size > 40 ? FontWeights.Light : FontWeights.SemiBold }, x,y);
+            return;
+        }
         Put(new TextBlock { Text = value, FontSize = size, Width = width, TextAlignment = align,
-            TextTrimming = TextTrimming.CharacterEllipsis, Opacity = alpha, Foreground = this.Foreground,
-            FontFamily = size >= 20 ? (FontFamily)FindResource("WidgetDisplay") : FontFamily,
-            FontWeight = size > 40 ? FontWeights.Light : FontWeights.SemiBold }, x,y);
+            TextTrimming = TextTrimming.CharacterEllipsis, Opacity = alpha, Foreground = Foreground,
+            FontFamily = FontFamily, FontWeight = FontWeights.SemiBold }, x,y);
     }
 
-    private static string Temp(double? value) => value is double n ? $"{n:0}°" : "—";
+    internal void RedrawUnits() => Draw();
+    private string Temp(double? value) => Weather.Temperature(value,host.UseFahrenheit);
+    private static string Metric(double? value,string format = "0") =>
+        value?.ToString(format,CultureInfo.GetCultureInfo("id-ID")) ?? "—";
+    private static string Details(Weather.Current c) =>
+        $"US AQI {Metric(c.Us_aqi)}   ·   UV {Metric(c.Uv_index,"0.#")}   ·   Kelembapan {Metric(c.Relative_humidity_2m,"0'%'")}";
 
     private static string Condition(int? code) => code switch
     {
@@ -170,6 +187,18 @@ internal sealed partial class WeatherWindow : Window
         >= 51 and <= 57 => "Gerimis", >= 71 and <= 77 or 85 or 86 => "Salju",
         >= 95 => "Badai petir", null => "—", _ => "Hujan"
     };
+
+    private void AirCard(Weather.Current c)
+    {
+        Label(city!.Name,18,13,17,162);
+        Label("US AQI",19,40,13,160,alpha:.8);
+        Label(Metric(c.Us_aqi),16,51,48,164);
+        Bar(19,116,160,new SolidColorBrush(((SolidColorBrush)Foreground).Color) { Opacity=.26 });
+        Label("Indeks UV",19,128,14,105,alpha:.85);
+        Label(Metric(c.Uv_index,"0.#"),124,127,15,55,TextAlignment.Right);
+        Label("Kelembapan",19,152,14,105,alpha:.85);
+        Label(Metric(c.Relative_humidity_2m,"0'%'"),124,151,15,55,TextAlignment.Right);
+    }
 
     private void Forecast(Weather.Snapshot snapshot)
     {
@@ -179,7 +208,7 @@ internal sealed partial class WeatherWindow : Window
         bool small = layout == WeatherLayout.Summary;
         Label(city!.Name,19,12,18,small ? 129 : 310);
         Label(Temp(c.Temperature_2m),17,31,small ? 44 : 54,small ? 112 : 178);
-        DrawIcon(Width-50,14,c.Weather_code,c.Is_day == 0);
+        DrawIcon(Width-50,14,c.Weather_code,NightIcon);
         string high = Temp(days.Temperature_2m_max[0]), low = Temp(days.Temperature_2m_min[0]);
         int first = Array.FindIndex(hours.Time, t => t > c.Time);
         if (small)
@@ -190,7 +219,7 @@ internal sealed partial class WeatherWindow : Window
             Label("Peluang hujan",19,91,15,162);
             Label(chance.HasValue ? $"{chance}% · 6 jam" : "—",19,111,15,164,alpha:.78);
             Label("Angin",19,136,15,162);
-            Label(c.Wind_speed_10m is double wind ? $"{wind:0} km/jam" : "—",19,155,15,162,alpha:.78);
+            Label(Metric(c.Wind_speed_10m,"0' km/jam'"),19,155,15,162,alpha:.78);
             return;
         }
         Label(Condition(c.Weather_code),185,46,17,205,TextAlignment.Right);

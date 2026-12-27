@@ -1,4 +1,58 @@
-# Glance performance check
+# Performa Glance
+
+## Pemantauan dua jam · 27 Desember 2026
+
+Sebelum perubahan distribusi, proses Glance berjalan selama 7.224 detik dengan 121 sampel. Working set rata-rata 137,87 MiB, puncak 160,56 MiB, dan akhir 144,73 MiB. Private commit mencapai puncak 82,36 MiB. Dibandingkan sepuluh sampel setelah pemanasan, rata-rata sepuluh sampel terakhir turun 3,23 MiB untuk working set, naik 3,36 MiB untuk private commit, dan turun 10,3 handle. Sampel ini belum cukup untuk menyingkirkan kebocoran lambat.
+
+Versi beta membagi satu permintaan prakiraan untuk dua kartu yang meminta kota sama secara bersamaan. Cache dan preferensi memakai stream untuk menghindari salinan string JSON. Pengujian terpisah dengan empat widget dan 10 siklus simulasi mencatat working set 150,83 MiB dan private commit 75,46 MiB dalam sampel 20 detik. Durasi dan beban kedua tes berbeda sehingga pengurangan RAM total belum bisa disimpulkan.
+
+## Phase 7 · 27 Desember 2026
+
+Layar uji 1920 × 1200, 60 Hz, 120 DPI (125%). Angka CPU memakai satu prosesor logis sebagai 100%. Sampel ini memakai build Release, empat widget, Jam analog, dan hujan simulasi.
+
+| Skenario | Durasi | CPU rata-rata | Working set | Private commit |
+| --- | ---: | ---: | ---: | ---: |
+| Sebelum optimasi, target 60 fps | 10,01 dtk | 67,42% | 149,93 MiB | 74,98 MiB |
+| Setelah optimasi, uji daya dan 40 siklus | 20,02 dtk | 63,91% | 148,63 MiB | 75,46 MiB |
+| Build akhir, uji regresi dan 10 siklus | 20,04 dtk | 62,68% | 151,75 MiB | 77,49 MiB |
+
+Durasi di tabel hanya mencakup bagian pengukuran saat widget diam dengan animasi berjalan. Kondisi laptop dan aktivitas Bluetooth berbeda antarpercobaan. Penghematan RAM total belum terbukti.
+
+### Animasi dan daya
+
+Ketika seluruh kartu tertutup area klien satu jendela biasa, Glance menjeda animasi Jam dan Cuaca secara terpisah. Saat kembali terlihat, Jam mengikuti waktu aktual. Langit kembali mengikuti data Cuaca. Alarm tetap dijadwalkan.
+
+Uji akhir mencatat 59,9–60,0 perubahan posisi per detik di WPF. Pada percobaan daya, hasilnya 53,6–56,0. Setiap adegan diukur tiga detik. Angka ini mengukur posisi animasi, bukan jumlah frame yang sampai ke panel.
+
+Untuk mengulang pengukuran, jalankan perintah ini di PowerShell.
+
+```powershell
+.\tools\Measure-Glance.ps1 -Regression -Power -Seconds 20 -Cycles 40
+```
+
+Salinan uji mengendalikan status tertutup secara simulasi agar hasil tidak bergantung pada jendela lain. File `power.csv` mencatat empat blok 30 detik dengan urutan terlihat, tertutup, tertutup, terlihat. CPU dihitung dari selisih waktu proses antara sampel pertama dan terakhir per blok, lalu dirata-ratakan per kondisi.
+
+| Status simulasi | CPU proses | Daya seluruh laptop |
+| --- | ---: | ---: |
+| Terlihat | 59,21% | 16,49 W |
+| Tertutup | 6,41% | 21,35 W |
+
+CPU proses turun sekitar 89% ketika kedua animasi dijeda. Daya baterai berfluktuasi dan mencakup aplikasi lain. Pengaruh animasi terhadap daya laptop belum bisa dipisahkan dari beban lain. Ulangi dengan kecerahan tetap, tanpa charger, dan beban latar stabil.
+
+### Cakupan tes
+
+- Pengujian dua jendela Windows pada 125% mendeteksi kartu uji 250 × 250 piksel tertutup penuh. Saat sisi kiri kartu terlihat lagi sejauh 63 piksel, status tertutup kembali nonaktif.
+- TWS fisik terdeteksi di Windows dan widget pada 100%, hilang setelah disconnect, lalu muncul lagi pada 100% setelah tersambung. Interval pengecekan sekitar dua detik.
+- Dalam 40 siklus penambahan dan penghapusan mouse serta earbuds simulasi, heap setelah koleksi berkisar 4.374–4.401 KiB dari siklus 10 sampai 40. Jumlah handle berada di 569–572. Tidak ada kartu tertinggal.
+- Simulasi suspend, resume otomatis dan interaktif, penguncian sesi, alarm terlambat, serta pemulihan taskbar lulus. Sleep dan hibernate fisik belum diuji.
+- Pencarian koordinat contoh Bandung, Jakarta, Surabaya, Denpasar, Makassar, Medan, Tokyo, London, dan Sydney sesuai. Titik di laut menghasilkan label cadangan. Ini menguji daftar kota offline, bukan akurasi sensor.
+- Uji grid dengan titik asal negatif dan lima skala, serta render 100–200% lulus. Pengujian lintas laptop dan monitor fisik masih diperlukan.
+
+### Pemantauan memori
+
+Gunakan `.\tools\Watch-GlanceMemory.ps1 -ProcessId <PID> -Minutes 120`. Log di `bin\Memory-<PID>.csv` mencatat sampel per menit. Saat selesai, file JSON pendamping menandai apakah durasi terpenuhi dan membandingkan rata-rata sepuluh sampel awal sesudah pemanasan dengan sepuluh sampel terakhir. Jika proses berhenti sebelum waktunya, `complete` bernilai `false`. Tren yang meningkat perlu diuji ulang dengan beban yang sama.
+
+## Arsip pengukuran sebelumnya
 
 ## Four-widget Release samples · 26 December 2026
 
@@ -41,7 +95,7 @@ Each cycle showed a mouse and earbuds and then removed both. These numbers were 
 
 The first removed earbud tile was collectible. No stale tiles remained. The probe checked timer and watcher shutdown on hide and successful resume with a tray icon. Private commit was higher after UI activity than at idle. This short test cannot exclude slow native leaks, problems in real Bluetooth drivers or gradual growth over hours.
 
-See [the benchmark instructions](README.md#performance-checks) for reproduction and an hour-long idle configuration.
+See [the benchmark instructions](README.md#buat-yang-suka-ngulik) for reproduction and an hour-long idle configuration.
 
 ## Additional idle run
 

@@ -11,7 +11,7 @@ using System.Windows.Threading;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Enumeration;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal static class WidgetLog
 {
@@ -44,7 +44,6 @@ public partial class MainWindow
     private readonly List<IntPtr> registrations = new();
     private HwndSource? source;
     private CancellationTokenSource? scan;
-    private bool motionPaused;
     private bool closed, suspended, locked, pending, busy, active;
     private int failures;
     private BluetoothMonitor bluetooth = new();
@@ -133,13 +132,7 @@ public partial class MainWindow
 
     private void UpdateActivity()
     {
-        bool pauseMotion = closed || suspended || locked;
-        if (pauseMotion != motionPaused)
-        {
-            motionPaused = pauseMotion;
-            clockView?.PauseClock(pauseMotion);
-            weatherView?.PauseSky(pauseMotion);
-        }
+        SyncMotion();
         bool visible = !closed && !suspended && !locked && IsVisible && WindowState != WindowState.Minimized;
         if (active == visible) return;
         active = visible;

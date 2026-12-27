@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {

@@ -6,7 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {
@@ -41,6 +41,12 @@ public partial class MainWindow
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Bounds r);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out Pixel pixel);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+    internal static IntPtr TextMonitor(IntPtr hwnd) => MonitorFromWindow(hwnd, 2);
+    internal static int ShortEdge(IntPtr monitor)
+    {
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        return GetMonitorInfoW(monitor,ref info) ? Math.Min(info.Screen.Width,info.Screen.Height) : int.MaxValue;
+    }
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(Pixel point, int flags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfoW(IntPtr monitor, ref MonitorInfo info);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after,

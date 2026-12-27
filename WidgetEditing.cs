@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class EditLayer : UserControl
 {
@@ -42,7 +42,6 @@ public partial class MainWindow
             removing.Remove(window);
             EndPreview(window);
         };
-        ApplyOpacity(window);
     }
 
     private void ToggleEditing(object sender, RoutedEventArgs e) => SetEditing(!editing);
@@ -51,11 +50,10 @@ public partial class MainWindow
     {
         editing = enabled;
         EditItem.Header = enabled ? "Selesai mengatur" : "Atur widget";
-        foreach (var (window,layer) in editLayers)
+        foreach (var layer in editLayers.Values)
         {
             layer.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
             if (enabled) WidgetFeedback.Reveal(layer);
-            ApplyOpacity(window);
         }
         UpdateResizeGrip();
     }
@@ -70,33 +68,6 @@ public partial class MainWindow
         }));
 
     private void UpdateBlurOpacity() => frost.SetOpacity(Opacity * Panel.Opacity);
-
-    private void ApplyOpacity(Window window)
-    {
-        if (removing.Contains(window)) return;
-        int transparency = window switch
-        {
-            CalendarWindow => settings.CalendarTransparency,
-            WeatherWindow => settings.WeatherTransparency,
-            ClockWindow => settings.ClockTransparency,
-            _ => settings.BatteryTransparency
-        };
-        window.SetValue(CardOpacityProperty,editing ? 1d : 1 - Math.Clamp(transparency,0,70)/100d);
-    }
-
-    internal void SetTransparency(string widget,int value, bool commit)
-    {
-        settings = widget switch
-        {
-            "Battery" => settings with { BatteryTransparency = value },
-            "Calendar" => settings with { CalendarTransparency = value },
-            "Weather" => settings with { WeatherTransparency = value },
-            "Clock" => settings with { ClockTransparency = value },
-            _ => settings
-        };
-        foreach (var window in editLayers.Keys) ApplyOpacity(window);
-        if (commit) SavePreferences();
-    }
 
     private bool CardShown(Window? window) => window != null && !removing.Contains(window);
 
@@ -124,7 +95,6 @@ public partial class MainWindow
         if (!removing.Remove(window)) return;
         window.BeginAnimation(CardOpacityProperty,null);
         window.IsHitTestVisible = true;
-        ApplyOpacity(window);
         settingsWindow?.Sync();
     }
 }

@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {

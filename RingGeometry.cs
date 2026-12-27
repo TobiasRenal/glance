@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Media;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal static class RingGeometry
 {

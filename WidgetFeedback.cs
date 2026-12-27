@@ -1,23 +1,53 @@
 using System;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal static class WidgetFeedback
 {
+    internal static TextFormattingMode Formatting(double scale, int shortEdge) =>
+        scale <= 1.25 || (shortEdge <= 1080 && scale < 1.5)
+            ? TextFormattingMode.Display : TextFormattingMode.Ideal;
+
+    internal static void AttachTypography(Window window)
+    {
+        window.UseLayoutRounding = true;
+        window.SnapsToDevicePixels = true;
+        TextOptions.SetTextRenderingMode(window, window.AllowsTransparency
+            ? TextRenderingMode.Grayscale : TextRenderingMode.Auto);
+        TextOptions.SetTextHintingMode(window, TextHintingMode.Fixed);
+        // WPF owns per-monitor scaling. Only change how glyph advances are fitted.
+        IntPtr monitor = IntPtr.Zero;
+        void Update(bool force)
+        {
+            if (PresentationSource.FromVisual(window) is not HwndSource source) return;
+            var current = MainWindow.TextMonitor(source.Handle);
+            if (!force && monitor == current) return;
+            monitor = current;
+            var dpi = VisualTreeHelper.GetDpi(window);
+            TextOptions.SetTextFormattingMode(window, Formatting(dpi.PixelsPerDip, MainWindow.ShortEdge(monitor)));
+        }
+        window.SourceInitialized += (_,_) =>
+        {
+            Update(true);
+            if (PresentationSource.FromVisual(window) is HwndSource source)
+                source.AddHook((IntPtr h,int msg,IntPtr w,IntPtr l,ref bool handled) =>
+                {
+                    if (msg == 0x7E) window.Dispatcher.InvokeAsync(() => Update(true));
+                    return IntPtr.Zero;
+                });
+        };
+        window.LocationChanged += (_,_) => Update(false);
+        window.DpiChanged += (_,_) => window.Dispatcher.InvokeAsync(() => Update(true));
+    }
+
     // Animate only the content. Keep the native window, blur and resize hit areas fixed.
     internal static void Attach(Window window, UIElement content)
     {
-        // Align static layout to physical pixels while leaving animated transforms continuous.
-        window.UseLayoutRounding = true;
-        window.SnapsToDevicePixels = true;
-        // Transparent windows cannot rely on an opaque ClearType background.
-        TextOptions.SetTextRenderingMode(window, TextRenderingMode.Grayscale);
-        // Keep fractional glyph advances, especially at fractional Windows scaling.
-        TextOptions.SetTextFormattingMode(window, TextFormattingMode.Ideal);
-        TextOptions.SetTextHintingMode(window, TextHintingMode.Fixed);
+        AttachTypography(window);
 
         var scale = new ScaleTransform();
         content.RenderTransformOrigin = new Point(.5,.5);

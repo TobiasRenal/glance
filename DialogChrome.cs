@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {
@@ -15,9 +15,9 @@ public partial class MainWindow
         dialog.AllowsTransparency = true;
         dialog.Background = Brushes.Transparent;
         dialog.ShowInTaskbar = false;
-        dialog.UseLayoutRounding = true;
+        WidgetFeedback.AttachTypography(dialog);
         var resources = dialog.Resources;
-        resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/BatteryWidget;component/DialogStyles.xaml", UriKind.Relative) });
+        resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/Glance;component/DialogStyles.xaml", UriKind.Relative) });
         void Brush(string key, string day, string night) =>
             resources[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(light ? day : night));
         Brush("Ink", "#202128", "#F6F6FA");

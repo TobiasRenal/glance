@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal sealed class BatteryEstimate
 {

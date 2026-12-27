@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal sealed record AgendaItem(Guid Id, string Title, DateOnly Date, TimeOnly? Time, bool Done);
 
@@ -19,7 +19,8 @@ internal sealed class Agenda
         try
         {
             if (!File.Exists(path)) return;
-            items = JsonSerializer.Deserialize<List<AgendaItem>>(File.ReadAllText(path)) ?? throw new JsonException();
+            using var input = File.OpenRead(path);
+            items = JsonSerializer.Deserialize<List<AgendaItem>>(input) ?? throw new JsonException();
             if (items.Any(t => t == null || string.IsNullOrWhiteSpace(t.Title) || t.Id == Guid.Empty)
                 || items.Select(t => t.Id).Distinct().Count() != items.Count) throw new JsonException();
         }
@@ -42,7 +43,7 @@ internal sealed class Agenda
         var next = items.Where(t => t.Id != item.Id).ToList();
         if (!remove) next.Add(item);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(next));
+        using (var output = File.Create(path + ".tmp")) JsonSerializer.Serialize(output,next);
         File.Move(path + ".tmp", path, true);
         items = next;
     }

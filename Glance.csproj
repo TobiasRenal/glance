@@ -4,6 +4,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Product>Glance</Product>
+    <Version>0.1.0-beta</Version>
+    <Authors>TobiasRenal</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <StartupObject>Glance.Program</StartupObject>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>Glance</AssemblyTitle>
     <ApplicationIcon>Glance.ico</ApplicationIcon>
     <UseWPF>true</UseWPF>
@@ -12,6 +17,8 @@
     <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <EmbeddedResource Include="Cities.tsv" LogicalName="Glance.Cities.tsv" />
     <Resource Include="Fonts\Inter-*.otf" />
     <Content Include="Fonts\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="GlanceTray.png" />
@@ -19,7 +26,3 @@
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
   </ItemGroup>
 </Project>
-
-
-
-

@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class CalendarWindow
 {

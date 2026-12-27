@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {
@@ -45,7 +45,7 @@ public partial class MainWindow
         settings = settings with
         {
             WeatherLayout = layout,
-            LastSmallWeather = layout is WeatherLayout.Summary or WeatherLayout.Sun ? layout : settings.LastSmallWeather
+            LastSmallWeather = layout is WeatherLayout.Summary or WeatherLayout.Sun or WeatherLayout.Air ? layout : settings.LastSmallWeather
         };
         if (weatherView == null) SetWeather(true);
         else weatherView.SetLayout(layout);

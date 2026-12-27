@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow : Window
 {

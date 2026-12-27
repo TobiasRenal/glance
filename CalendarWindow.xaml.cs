@@ -10,7 +10,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class CalendarWindow : Window
 {
@@ -145,7 +145,7 @@ public partial class CalendarWindow : Window
         MonthLabel.Text = selected.ToString("MMMM", Id).ToUpper(Id);
         MonthLabel.ToolTip = Month.Text;
         DayLabel.Text = selected.ToString("dddd", Id);
-        BigNumber.Content = Number.Text;
+        DateNumber.Text = Number.Text;
         AgendaDay.Text = selected.ToString("ddd", Id).ToUpper(Id);
         AgendaDate.Text = selected.ToString("d MMM", Id).ToUpper(Id);
         BuildMonth();

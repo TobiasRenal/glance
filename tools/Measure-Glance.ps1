@@ -1,9 +1,10 @@
-param([ValidateRange(10,86400)][int]$Seconds = 120, [ValidateRange(0,1000)][int]$Cycles = 30, [switch]$Regression)
+param([ValidateRange(10,86400)][int]$Seconds = 120, [ValidateRange(0,1000)][int]$Cycles = 30, [switch]$Regression, [switch]$Power)
+if ($Power -and !$Regression) { throw 'Use -Power with -Regression for the simulated rain and clock scene.' }
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $dir = Join-Path $root ("bin\Perf-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
-Get-ChildItem -Path "$root\*" -File -Include *.cs,*.csproj,*.xaml,*.manifest,*.ico,*.png | Copy-Item -Destination $dir
+Get-ChildItem -Path "$root\*" -File -Include *.cs,*.csproj,*.xaml,*.manifest,*.ico,*.png,*.tsv | Copy-Item -Destination $dir
 Copy-Item "$root\Fonts" -Destination $dir -Recurse
 function Update-ProbeSource($file, $pattern, $replacement) {
     $path = Join-Path $dir $file
@@ -16,10 +17,12 @@ Update-ProbeSource App.xaml.cs 'BatteryWidget\.795CA175' 'GlanceProbe.795CA175'
 Update-ProbeSource App.xaml.cs 'MainWindow.Show\(\);' "MainWindow.Show(); ((MainWindow)MainWindow).Probe($Seconds, $Cycles);"
 Update-ProbeSource MainWindow.xaml.cs 'private void RefreshBattery\(\)\s*\{' 'private void RefreshBattery() { powerReads++;'
 Update-ProbeSource Monitoring.cs 'busy = true;' 'busy = true; scans++;'
+Update-ProbeSource WidgetVisibility.cs 'private bool Covered\(Window view\)' 'private bool testCovered; private bool Covered(Window view) => testCovered; private bool RealCover(Window view)'
 Copy-Item "$PSScriptRoot\Probe.cs.txt" "$dir\Probe.cs"
 if ($Regression) {
     Update-ProbeSource ClockWindow.cs 'internal sealed class Clock' 'internal sealed partial class Clock'
     Copy-Item "$PSScriptRoot\Regression.cs.txt" "$dir\Regression.cs"
+    if ($Power) { Update-ProbeSource Regression.cs 'await PowerComparison\(false\)' 'await PowerComparison(true)' }
     Update-ProbeSource Probe.cs 'Sample\("idle"\);\s*for' 'await Regression(); Sample("idle"); for'
     Update-ProbeSource AlertsWindow.xaml.cs 'SystemSounds\.Exclamation\.Play\(\);' 'System.Diagnostics.Debug.WriteLine("Test alert");'
 }
@@ -27,7 +30,7 @@ if ($Regression) {
 if ($LASTEXITCODE) { throw 'Probe build failed' }
 $log = "$dir\bin\Run\metrics.csv"
 Write-Output $log
-$process = Start-Process "$dir\bin\Run\BatteryWidget.exe" -PassThru -WindowStyle Hidden
+$process = Start-Process "$dir\bin\Run\Glance.exe" -PassThru -WindowStyle Hidden
 if ($Seconds -ge 70 -and !$process.WaitForExit(65000)) {
     try {
         $memory = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess = $($process.Id)"
@@ -37,7 +40,7 @@ if ($Seconds -ge 70 -and !$process.WaitForExit(65000)) {
         }
     } catch { Write-Warning "Private working set unavailable. $($_.Exception.Message)" }
 }
-if (!$process.WaitForExit(1000 * ($Seconds + 5 * $Cycles + 90))) {
+if (!$process.WaitForExit(1000 * ($Seconds + 5 * $Cycles + 90 + 180 * [int]$Power.IsPresent))) {
     throw "Probe timed out. Check $log and process $($process.Id)."
 }
 if ($Regression -and (Test-Path "$dir\bin\Run\checks.txt")) { Get-Content "$dir\bin\Run\checks.txt" }

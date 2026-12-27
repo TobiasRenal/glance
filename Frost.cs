@@ -6,7 +6,7 @@ using Windows.UI.Composition;
 using Windows.UI.Composition.Desktop;
 using WinRT;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal sealed class Frost : IDisposable
 {

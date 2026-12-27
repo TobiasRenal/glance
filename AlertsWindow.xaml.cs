@@ -4,7 +4,7 @@ using System.Media;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class AlertsWindow : Window
 {

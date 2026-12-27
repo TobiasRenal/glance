@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {

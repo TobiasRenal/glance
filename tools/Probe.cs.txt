@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-namespace BatteryWidget;
+namespace Glance;
 public partial class MainWindow
 {
     private int powerReads, scans;

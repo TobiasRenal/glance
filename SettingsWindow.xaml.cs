@@ -1,9 +1,9 @@
-using System.Linq;
+
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class SettingsWindow : Window
 {
@@ -15,92 +15,38 @@ public partial class SettingsWindow : Window
         this.widget = widget;
         InitializeComponent();
         MaxHeight = SystemParameters.WorkArea.Height;
-        AddTransparency("Battery","Baterai");
-        AddTransparency("Calendar","Kalender");
-        AddTransparency("Weather","Cuaca");
-        AddTransparency("Clock","Jam");
+        WidgetFeedback.AttachTypography(this);
+        BuildLabel.Text = $"Versi {Updates.Version}";
+        CheckUpdates.Visibility = Updates.Available ? Visibility.Visible : Visibility.Collapsed;
+        Updates.Changed += ShowUpdateState;
+        Closed += (_,_) => Updates.Changed -= ShowUpdateState;
+        ShowUpdateState();
     }
 
-    private bool syncingTransparency;
+    private void ShowUpdateState() => UpdateState.Text = Updates.Status;
 
-    private void AddTransparency(string key,string title)
+    private async void CheckNow(object sender,RoutedEventArgs e)
     {
-        var row = new DockPanel { Margin = new Thickness(0,6,0,6) };
-        var label = new TextBlock { Text = title, Width = 102, VerticalAlignment = VerticalAlignment.Center };
-        var percent = new TextBlock { Width = 50, TextAlignment = TextAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center, Text = "0%" };
-        DockPanel.SetDock(percent,Dock.Right);
-        var slider = new Slider { Minimum = 0, Maximum = 70, TickFrequency = 5, IsSnapToTickEnabled = true,
-            SmallChange = 5, LargeChange = 10, VerticalAlignment = VerticalAlignment.Center };
-        System.Windows.Automation.AutomationProperties.SetName(slider,"Transparansi " + title);
-        slider.ValueChanged += (_,_) =>
-        {
-            percent.Text = $"{slider.Value:0}%";
-            if (!syncingTransparency) widget.SetTransparency(key,(int)slider.Value,!slider.IsMouseCaptureWithin);
-        };
-        slider.LostMouseCapture += (_,_) =>
-        {
-            if (!syncingTransparency) widget.SetTransparency(key,(int)slider.Value,true);
-        };
-        row.Children.Add(label);
-        row.Children.Add(percent);
-        row.Children.Add(slider);
-        TransparencyRows.Children.Add(row);
+        CheckUpdates.IsEnabled = false;
+        try { await Updates.Check(); }
+        finally { CheckUpdates.IsEnabled = true; }
     }
 
-    internal void SyncTransparency(WidgetSettings settings)
+    internal void SetValues(WidgetSettings settings, bool battery, bool calendar, bool canHide,
+        bool weather, bool clock, bool light, bool login, bool loginEnabled)
     {
         Twelve.IsChecked = settings.Use12Hour;
         Seconds.IsChecked = settings.ShowSecondsHand;
-        syncingTransparency = true;
-        int[] values = [settings.BatteryTransparency,settings.CalendarTransparency,
-            settings.WeatherTransparency,settings.ClockTransparency];
-        for (int i=0;i<values.Length;i++)
-        {
-            var row = (DockPanel)TransparencyRows.Children[i];
-            ((Slider)row.Children[2]).Value = values[i];
-        }
-        syncingTransparency = false;
-    }
-
-    internal void SetWidgets(bool battery, bool calendar, bool canHide, CalendarLayout layout, bool weather, WeatherLayout forecast, bool clock, ClockLayout clockLayout)
-    {
-        CityButton.Content = widget.City?.Name ?? "Pilih kota…";
+        Celsius.IsChecked = !widget.UseFahrenheit;
+        Fahrenheit.IsChecked = widget.UseFahrenheit;
+        AutoWeather.IsChecked = widget.AutoWeather;
+        LocationNote.Text = widget.LocationNote;
+        CityName.Text = widget.ManualCity?.Name ?? "Pilih kota…";
         ShowBattery.IsEnabled = canHide;
         ShowBattery.IsChecked = battery;
         ShowClock.IsChecked = clock;
-        ((RadioButton)ClockStyles.Children[(int)clockLayout]).IsChecked = true;
         ShowWeather.IsChecked = weather;
-        (forecast switch
-        {
-            WeatherLayout.Summary => WeatherSummary,
-            WeatherLayout.Sun => WeatherSun,
-            WeatherLayout.Daily => WeatherDay,
-            _ => WeatherHour
-        }).IsChecked = true;
         ShowCalendar.IsChecked = calendar;
-        var selected = layout switch
-        {
-            CalendarLayout.Date => DateCalendar,
-            CalendarLayout.Agenda => AgendaCalendar,
-            CalendarLayout.Full => FullCalendar,
-            _ => WideCalendar
-        };
-        selected.IsChecked = true;
-    }
-
-    private void OpenAlerts(object sender,RoutedEventArgs e) => widget.OpenAlerts(sender,e);
-
-    private void CityClick(object sender, RoutedEventArgs e) => widget.ChooseCity(sender, e);
-
-    internal void Sync() => widget.SyncSettings(this);
-
-    private Peripheral[] devices = [];
-    private bool charging;
-
-    internal void SetValues(int size, bool light, bool followWindows, bool locked, bool login, bool loginEnabled,
-        Peripheral[] readings, string detail, bool isCharging)
-    {
         if (lightTheme != light)
         {
             lightTheme = light;
@@ -109,26 +55,13 @@ public partial class SettingsWindow : Window
             Resources["Card"] = light ? Brushes.White : new SolidColorBrush(Color.FromRgb(45,47,54));
             Resources["Chip"] = new SolidColorBrush(light ? Color.FromRgb(232,233,239) : Color.FromRgb(66,69,78));
         }
-        Small.IsChecked = size == 80;
-        Medium.IsChecked = size == 100;
-        Large.IsChecked = size == 120;
-        (light ? Light : Dark).IsChecked = true;
-        FollowWindows.IsChecked = followWindows;
-        Dark.IsEnabled = Light.IsEnabled = !followWindows;
-        Dark.Opacity = Light.Opacity = followWindows ? .6 : 1;
-        Lock.IsChecked = locked;
+        (settings.FollowWindowsTheme ? SystemTheme : light ? Light : Dark).IsChecked = true;
         Login.IsEnabled = loginEnabled;
         Login.IsChecked = login;
-        LaptopDetail.Text = string.IsNullOrEmpty(detail) ? "" : $"Laptop · {detail}";
-        if (charging == isCharging && devices.SequenceEqual(readings)) return;
-        devices = readings;
-        charging = isCharging;
-        Batteries.ItemsSource = readings.Select((device, index) => new
-        {
-            device.Name, device.Icon, device.Value,
-            Indicator = new SolidColorBrush(BatteryPalette.Level(device.Level, index == 0 && charging))
-        }).ToArray();
     }
+
+    private void CityClick(object sender, RoutedEventArgs e) => widget.ChooseCity(sender, e);
+    internal void Sync() => widget.SyncSettings(this);
 
     private void SlideSwitch(object sender, RoutedEventArgs e)
     {
@@ -144,12 +77,6 @@ public partial class SettingsWindow : Window
             ? DeviceTile.Ease(from, target, 180) : null);
     }
 
-    internal void SetStatus(string text, bool ready)
-    {
-        Status.Text = text;
-        Refresh.IsEnabled = ready;
-    }
-
     private void Choice(object sender, RoutedEventArgs e)
     {
         var option = (RadioButton)sender;
@@ -162,7 +89,6 @@ public partial class SettingsWindow : Window
         widget.SetOption((string)option.Tag, option.IsChecked == true ? 1 : 0);
     }
 
-    private void RefreshClick(object sender, RoutedEventArgs e) => widget.RefreshNow(true);
     private void Reset(object sender, RoutedEventArgs e) => widget.SetOption("reset", 0);
     private void Done(object sender, RoutedEventArgs e) => Close();
 }

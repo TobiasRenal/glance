@@ -1,7 +1,7 @@
-<Window x:Class="BatteryWidget.SettingsWindow"
+<Window x:Class="Glance.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Pengaturan Glance" Width="438" SizeToContent="Height"
+    Title="Pengaturan Glance" Width="438" Height="522"
     WindowStartupLocation="CenterScreen" ResizeMode="NoResize" ShowInTaskbar="True"
     FontFamily="{DynamicResource WidgetText}" FontSize="14"
     Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}">
@@ -52,7 +52,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <DockPanel Background="Transparent" Margin="0,7">
+                        <DockPanel Background="Transparent" Margin="0,6">
                             <Border DockPanel.Dock="Right" x:Name="Rail" Background="#FF84848B" CornerRadius="12" Width="40" Height="23">
                                 <Ellipse x:Name="Knob" HorizontalAlignment="Left" Width="19" Height="19" Fill="White" Margin="2"/>
                             </Border>
@@ -68,127 +68,138 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Tab" CornerRadius="7" Background="Transparent" Padding="4,7" Margin="3">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#26888888"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Card}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Tab" Property="BorderBrush" Value="#368EF5"/>
+                                <Setter TargetName="Tab" Property="BorderThickness" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Group" TargetType="Border">
+            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Background" Value="{DynamicResource Card}"/>
+            <Setter Property="Padding" Value="15,7"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
     </Window.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource Base}">
-        <StackPanel Margin="20">
-            <DockPanel Margin="0,0,0,14">
-                <Button x:Name="Refresh" DockPanel.Dock="Right" Content="Perbarui" Click="RefreshClick"/>
-                <Image Source="Glance.png" RenderOptions.BitmapScalingMode="HighQuality" Width="32" Height="32" Margin="0,0,10,0" DockPanel.Dock="Left"/>
-                <TextBlock Text="Glance" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            </DockPanel>
-            <TextBlock Text="Widget di desktop" FontWeight="SemiBold" Margin="3,0,0,7"/>
-            <Border CornerRadius="12" Background="{DynamicResource Card}" Padding="15,6" Margin="0,0,0,14">
-                <StackPanel>
-                    <CheckBox x:Name="ShowBattery" Tag="battery" Content="Baterai" Click="Toggle"/>
-                    <CheckBox x:Name="ShowClock" Tag="clock" Content="Jam" Click="Toggle"/>
-                    <CheckBox x:Name="ShowWeather" Tag="weather" Content="Cuaca" Click="Toggle"/>
-                    <CheckBox x:Name="ShowCalendar" Tag="calendar" Content="Kalender dan tugas" Click="Toggle"/>
-                </StackPanel>
-            </Border>
-            <Border CornerRadius="12" Background="{DynamicResource Card}" Padding="15,12">
-                <StackPanel>
-                    <ScrollViewer MaxHeight="108" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl x:Name="Batteries">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Height="32">
-                                        <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                   FontSize="18" Width="30" VerticalAlignment="Center"/>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
-                                        <Ellipse DockPanel.Dock="Right" Fill="{Binding Indicator}" Width="9" Height="9" Margin="10,0,7,0"/>
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Name}" VerticalAlignment="Center"/>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                    <TextBlock x:Name="LaptopDetail" Margin="0,6,0,0" FontSize="13" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="Status" FontSize="12" Opacity=".72" Margin="0,6,0,0" Text="Pembaruan otomatis"/>
-                </StackPanel>
-            </Border>
-            <TextBlock Text="Tampilan" FontWeight="SemiBold" Margin="3,18,0,7"/>
-            <Border CornerRadius="12" Background="{DynamicResource Card}" Padding="15,12">
-                <StackPanel>
+    <DockPanel Margin="20,16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Image Source="Glance.png" RenderOptions.BitmapScalingMode="HighQuality" Width="30" Height="30" Margin="0,0,10,0"/>
+            <TextBlock Text="Glance" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Button Content="Reset pengaturan…" Click="Reset" Background="Transparent" Padding="2,7" FontSize="13"/>
+            <Button Content="Selesai" Click="Done" IsCancel="True" HorizontalAlignment="Right" Background="#126BE3" Foreground="White" Width="94"/>
+        </DockPanel>
+        <TabControl x:Name="Pages">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
                     <DockPanel>
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource Chip}" CornerRadius="8" Width="224">
-                            <UniformGrid Rows="1">
-                                <RadioButton x:Name="Small" GroupName="size" Tag="0" Content="Kecil" ToolTip="Grid 2 × 2" Click="Choice"/>
-                                <RadioButton x:Name="Medium" GroupName="size" Tag="1" Content="Sedang" ToolTip="Susunan mendatar" Click="Choice"/>
-                                <RadioButton x:Name="Large" GroupName="size" Tag="2" Content="Besar" ToolTip="Daftar perangkat" Click="Choice"/>
-                            </UniformGrid>
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource Chip}" CornerRadius="10" Margin="0,0,0,14">
+                            <UniformGrid Rows="1" IsItemsHost="True" KeyboardNavigation.TabNavigation="Once"/>
                         </Border>
-                        <TextBlock VerticalAlignment="Center" Text="Ukuran baterai"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                        </ScrollViewer>
                     </DockPanel>
-                    <DockPanel Margin="0,12,0,0">
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource Chip}" CornerRadius="8" Width="224">
-                            <UniformGrid Rows="1">
-                                <RadioButton x:Name="Dark" GroupName="theme" Tag="0" Content="Gelap" Click="Choice"/>
-                                <RadioButton x:Name="Light" GroupName="theme" Tag="1" Content="Terang" Click="Choice"/>
-                            </UniformGrid>
-                        </Border>
-                        <TextBlock VerticalAlignment="Center" Text="Tema"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,12,0,6">
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource Chip}" CornerRadius="8" Width="224">
-                            <UniformGrid Columns="2" Rows="2">
-                                <RadioButton x:Name="WideCalendar" GroupName="calendarLayout" Tag="0" Content="Lebar" Click="Choice"/>
-                                <RadioButton x:Name="DateCalendar" GroupName="calendarLayout" Tag="1" Content="Tanggal" Click="Choice"/>
-                                <RadioButton x:Name="AgendaCalendar" GroupName="calendarLayout" Tag="2" Content="Agenda" Click="Choice"/>
-                                <RadioButton x:Name="FullCalendar" GroupName="calendarLayout" Tag="3" Content="Lengkap" Click="Choice"/>
-                            </UniformGrid>
-                        </Border>
-                        <TextBlock Text="Ukuran kalender" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,6">
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource Chip}" CornerRadius="8" Width="224">
-                            <UniformGrid Columns="2" Rows="2">
-                                <RadioButton x:Name="WeatherSummary" GroupName="weatherLayout" Tag="1" Content="Ringkasan" Click="Choice"/>
-                                <RadioButton x:Name="WeatherSun" GroupName="weatherLayout" Tag="2" Content="Matahari" Click="Choice"/>
-                                <RadioButton x:Name="WeatherHour" GroupName="weatherLayout" Tag="0" Content="Per jam" Click="Choice"/>
-                                <RadioButton x:Name="WeatherDay" GroupName="weatherLayout" Tag="3" Content="Lima hari" Click="Choice"/>
-                            </UniformGrid>
-                        </Border>
-                        <TextBlock Text="Tampilan cuaca" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,4,0,4">
-                        <Button x:Name="CityButton" DockPanel.Dock="Right" Width="224" Click="CityClick"/>
-                        <TextBlock Text="Kota cuaca" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,8">
-                        <Border DockPanel.Dock="Right" Background="{DynamicResource Chip}" CornerRadius="8" Width="224">
-                            <UniformGrid x:Name="ClockStyles" Columns="2">
-                                <RadioButton GroupName="clockLayout" Tag="0" Content="Angka" Click="Choice"/>
-                                <RadioButton GroupName="clockLayout" Tag="1" Content="Garis" Click="Choice"/>
-                                <RadioButton GroupName="clockLayout" Tag="2" Content="Digital" Click="Choice"/>
-                                <RadioButton GroupName="clockLayout" Tag="3" Content="Dunia 2 × 2" Click="Choice"/>
-                                <RadioButton GroupName="clockLayout" Tag="4" Content="Dunia lebar" Click="Choice"/>
-                            </UniformGrid>
-                        </Border>
-                        <TextBlock Text="Tampilan jam" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <CheckBox x:Name="Twelve" Tag="twelve" Content="Format 12 jam (AM/PM)" Click="Toggle"/>
-                    <CheckBox x:Name="Seconds" Tag="seconds" Content="Jarum detik" Click="Toggle"/>
-                    <Button Content="Alarm dan timer…" Margin="0,5" Click="OpenAlerts"/>
-                    <CheckBox x:Name="FollowWindows" Tag="followWindows" Content="Ikuti tema Windows" Click="Toggle"/>
-                </StackPanel>
-            </Border>
-            <TextBlock Text="Transparansi widget" FontWeight="SemiBold" Margin="3,18,0,7"/>
-            <Border CornerRadius="12" Background="{DynamicResource Card}" Padding="15,9">
-                <StackPanel x:Name="TransparencyRows"/>
-            </Border>
-            <TextBlock Text="Widget baterai dan startup" FontWeight="SemiBold" Margin="3,18,0,7"/>
-            <Border CornerRadius="12" Background="{DynamicResource Card}" Padding="15,6">
+                </ControlTemplate>
+            </TabControl.Template>
+            <TabItem Header="Umum">
                 <StackPanel>
-                    <CheckBox x:Name="Lock" Tag="lock" Content="Kunci posisi" Click="Toggle"/>
-                    <CheckBox x:Name="Login" Tag="login" Content="Jalankan saat masuk Windows" Click="Toggle"/>
+                    <TextBlock Text="Widget di desktop" FontWeight="SemiBold" Margin="3,0,0,6"/>
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <CheckBox x:Name="ShowBattery" Tag="battery" Content="Baterai" Click="Toggle"/>
+                            <CheckBox x:Name="ShowCalendar" Tag="calendar" Content="Kalender dan tugas" Click="Toggle"/>
+                            <CheckBox x:Name="ShowWeather" Tag="weather" Content="Cuaca" Click="Toggle"/>
+                            <CheckBox x:Name="ShowClock" Tag="clock" Content="Jam" Click="Toggle"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <DockPanel Margin="0,3">
+                                <Border DockPanel.Dock="Right" Background="{DynamicResource Chip}" CornerRadius="8" Width="240">
+                                    <UniformGrid Rows="1">
+                                        <RadioButton x:Name="SystemTheme" GroupName="theme" Tag="2" Content="Sistem" ToolTip="Ikuti tema Windows" Click="Choice"/>
+                                        <RadioButton x:Name="Light" GroupName="theme" Tag="1" Content="Terang" Click="Choice"/>
+                                        <RadioButton x:Name="Dark" GroupName="theme" Tag="0" Content="Gelap" Click="Choice"/>
+                                    </UniformGrid>
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Text="Tema"/>
+                            </DockPanel>
+                            <CheckBox x:Name="Login" Tag="login" Content="Buka saat masuk Windows" Click="Toggle"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Klik kanan widget untuk mengubah tampilannya." FontSize="13" Opacity=".8" Margin="3,0" TextWrapping="Wrap"/>
                 </StackPanel>
-            </Border>
-            <DockPanel Margin="0,18,0,0">
-                <Button DockPanel.Dock="Left" Content="Reset pengaturan…" Click="Reset"/>
-                <Button Content="Selesai" Click="Done" IsCancel="True" HorizontalAlignment="Right" Background="#126BE3" Foreground="White" Width="92"/>
-            </DockPanel>
-        </StackPanel>
-    </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Cuaca">
+                <StackPanel>
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <CheckBox x:Name="AutoWeather" Tag="autoWeather" Content="Lokasi otomatis" Click="Toggle"/>
+                            <TextBlock x:Name="LocationNote" TextWrapping="Wrap" FontSize="13" Opacity=".8" Margin="0,0,0,10"/>
+                            <DockPanel Margin="0,4">
+                                <Button x:Name="CityButton" DockPanel.Dock="Right" Width="200" Click="CityClick">
+                                    <TextBlock x:Name="CityName" TextTrimming="CharacterEllipsis" MaxWidth="174"/>
+                                </Button>
+                                <TextBlock Text="Kota manual" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Group}">
+                        <DockPanel Margin="0,3">
+                            <Border DockPanel.Dock="Right" Background="{DynamicResource Chip}" CornerRadius="8" Width="154">
+                                <UniformGrid Columns="2">
+                                    <RadioButton x:Name="Celsius" GroupName="temperature" Tag="0" Content="°C" Click="Choice"/>
+                                    <RadioButton x:Name="Fahrenheit" GroupName="temperature" Tag="1" Content="°F" Click="Choice"/>
+                                </UniformGrid>
+                            </Border>
+                            <TextBlock Text="Satuan suhu" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock Text="Berlaku untuk Cuaca dan Kalender." FontSize="13" Margin="3,0" Opacity=".8"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Jam">
+                <StackPanel>
+                    <Border Style="{StaticResource Group}">
+                        <StackPanel>
+                            <CheckBox x:Name="Twelve" Tag="twelve" Content="Format 12 jam (AM/PM)" Click="Toggle"/>
+                            <CheckBox x:Name="Seconds" Tag="seconds" Content="Jarum detik" Click="Toggle"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Klik kanan Jam untuk memilih kota, mengatur alarm, atau memulai timer." FontSize="13" TextWrapping="Wrap" Margin="3,0" Opacity=".8"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Tentang">
+                <StackPanel HorizontalAlignment="Center" Margin="0,12">
+                    <Image Source="Glance.png" Width="66" Height="66" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="Glance" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="BuildLabel" HorizontalAlignment="Center" Opacity=".8"/>
+                    <TextBlock Text="Sekilas aja, semuanya kelihatan." HorizontalAlignment="Center" Margin="0,15"/>
+                    <Button x:Name="CheckUpdates" Content="Cek pembaruan" Click="CheckNow" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="UpdateState" MaxWidth="330" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8" FontSize="13"/>
+                    <TextBlock Text="© 2026 TobiasRenal  ·  MIT" HorizontalAlignment="Center" FontSize="12" Margin="0,12,0,0" Opacity=".75"/>
+                    <TextBlock Text="Inter  ·  GeoNames  ·  Open-Meteo  ·  CAMS" HorizontalAlignment="Center" FontSize="12" Opacity=".75"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

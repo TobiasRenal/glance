@@ -9,7 +9,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {
@@ -45,7 +45,6 @@ public partial class MainWindow
             FullTip = displayed.Count == 0 ? laptop : string.Join("\n",
                 displayed.Select(d => $"{d.Name}   {d.Value}").Prepend(laptop));
             if (deviceTip != null) deviceTip.Content = FullTip;
-            settingsWindow?.Sync();
         }
         if (!trayReady || lastTip == FullTip) return;
         var data = TrayData();
@@ -188,7 +187,6 @@ public partial class MainWindow
         ShowNote(manual ? "Memperbarui…" : null);
         RefreshItem.IsEnabled = false;
         RefreshItem.Header = "Memperbarui…";
-        settingsWindow?.SetStatus("Memperbarui…", false);
         bool success = false;
         try
         {
@@ -213,7 +211,6 @@ public partial class MainWindow
             {
                 RefreshItem.Header = manual && success ? $"Diperbarui {DateTime.Now:HH:mm:ss}" : "Perbarui baterai";
                 RefreshItem.IsEnabled = true;
-                settingsWindow?.SetStatus(success ? $"Diperbarui {DateTime.Now:HH:mm:ss}" : "Bluetooth belum diperbarui", true);
                 if (active)
                 {
                     int delay = pending ? 180 : success ? NormalScanDelay : 8000;
@@ -238,12 +235,8 @@ public partial class MainWindow
 
     internal void SyncSettings(SettingsWindow window)
     {
-        window.SyncTransparency(settings);
-        window.SetWidgets(!hiding && IsVisible, CardShown(calendar), HideItem.IsEnabled, settings.CalendarLayout,
-            CardShown(weatherView), settings.WeatherLayout, CardShown(clockView), settings.ClockLayout);
-        window.SetValues(settings.Size, lightMode, settings.FollowWindowsTheme, LockItem.IsChecked,
-            loginEnabled, loginAvailable,
-            displayed.Prepend(new Peripheral("Laptop", "\uE7F8", previous)).ToArray(), batteryDetail, wasCharging);
+        window.SetValues(settings, !hiding && IsVisible, CardShown(calendar), HideItem.IsEnabled,
+            CardShown(weatherView), CardShown(clockView), lightMode, loginEnabled, loginAvailable);
     }
 
     internal void SetOption(string key, int value)
@@ -254,15 +247,16 @@ public partial class MainWindow
             case "twelve": settings = settings with { Use12Hour = value == 1 }; ApplyClock(); SavePreferences(); break;
             case "seconds": settings = settings with { ShowSecondsHand = value == 1 }; ApplyClock(); SavePreferences(); break;
             case "clock": SetClock(value == 1); break;
-            case "clockLayout": SetClockLayout((ClockLayout)value); break;
+            case "autoWeather": SetAutoWeather(value == 1); break;
+            case "temperature":
+                settings = settings with { Fahrenheit = value == 1 };
+                SavePreferences();
+                weatherView?.RedrawUnits();
+                calendar?.RefreshWeather();
+                break;
             case "weather": SetWeather(value == 1); break;
-            case "weatherLayout": SetForecastLayout((WeatherLayout)value); break;
-            case "calendarLayout": SetCalendarLayout((CalendarLayout)value); break;
             case "calendar": SetCalendar(value == 1); break;
-            case "size": ChangeSize(SizeMenu.Items[value], new()); break;
-            case "theme": ChangeTheme(value == 1); break;
-            case "followWindows": SetFollowWindows(value == 1); break;
-            case "lock": LockItem.IsChecked = value == 1; ToggleLock(this, new()); break;
+            case "theme": ChangeTheme(value); break;
             case "login": SetLogin(value == 1); break;
             case "reset": ResetSettings(this, new()); break;
         }

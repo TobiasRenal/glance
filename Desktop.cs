@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {
@@ -56,7 +56,7 @@ public partial class MainWindow
     {
         if (source == null) return;
         // A hidden top-level owner receives tray events even when the widget is hidden.
-        trayOwner = new HwndSource(new HwndSourceParameters("BatteryWidget.Tray")
+        trayOwner = new HwndSource(new HwndSourceParameters("Glance.Tray")
         {
             WindowStyle = unchecked((int)0x80000000), ExtendedWindowStyle = 0x80,
             Width = 0, Height = 0
@@ -64,7 +64,8 @@ public partial class MainWindow
         trayOwner.AddHook(TrayHook);
         trayIcon = CreateGlanceIcon();
         shellRetry.Tick += (_, _) => ConnectShell();
-        settle.Tick += (_, _) => { settle.Stop(); PlaceOnDesktop(); };
+        visibilityCheck.Tick += (_, _) => SyncMotion();
+        settle.Tick += (_, _) => { settle.Stop(); PlaceOnDesktop(); SyncMotion(); };
         onForeground = (_, _, _, _, _, _, _) =>
         {
             if (!desktopStopped) Dispatcher.InvokeAsync(() =>
@@ -164,6 +165,7 @@ public partial class MainWindow
     private void StopDesktop()
     {
         desktopStopped = true;
+        visibilityCheck.Stop();
         EndPreview(previewOwner);
         StopWatchingMenu();
         ContextMenu.IsOpen = false;

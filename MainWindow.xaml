@@ -1,4 +1,4 @@
-<Window x:Class="BatteryWidget.MainWindow"
+<Window x:Class="Glance.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         ContextMenuOpening="BatteryMenuOpening" Title="Glance" Width="412" Height="200"
@@ -48,6 +48,7 @@
             <MenuItem x:Name="WeatherMenu" Icon="&#xE753;" Header="Tampilan cuaca">
                 <MenuItem Header="Kecil · Ringkasan" Tag="1" Click="ChooseWeather"/>
                 <MenuItem Header="Kecil · Matahari" Tag="2" Click="ChooseWeather"/>
+                <MenuItem Header="Kecil · Kondisi udara" Tag="4" Click="ChooseWeather"/>
                 <MenuItem Header="Sedang · Per jam" Tag="0" Click="ChooseWeather"/>
                 <MenuItem Header="Besar · Lima hari" Tag="3" Click="ChooseWeather"/>
             </MenuItem>

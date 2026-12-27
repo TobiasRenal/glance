@@ -1,4 +1,4 @@
-<Window x:Class="BatteryWidget.CityPicker"
+<Window x:Class="Glance.CityPicker"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Pilih kota" Width="432" SizeToContent="Height" WindowStartupLocation="CenterOwner"

@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal sealed class ClockWindow : Window
 {
@@ -38,7 +38,12 @@ internal sealed class ClockWindow : Window
         Loaded += (_, _) => { Motion.Fit(); Tick(); };
         face.IsVisibleChanged += (_, _) => Tick();
         Closed += (_, _) => { timer.Stop(); face.StopHands(); };
-        DpiChanged += (_, _) => Dispatcher.InvokeAsync(() => { Motion.Fit(); face.Reset(); });
+        DpiChanged += (_, _) => Dispatcher.InvokeAsync(() =>
+        {
+            Motion.Fit();
+            face.Reset();
+            if (paused) face.StopHands();
+        });
         MouseRightButtonUp += (_, _) => host.WidgetMenu(this);
         MouseEnter += (_, _) => WidgetFeedback.Fade(face,1,140);
         MouseLeave += (_, _) => WidgetFeedback.Fade(face,.94,190);
@@ -84,6 +89,7 @@ internal sealed class ClockWindow : Window
     private bool paused;
     internal void PauseClock(bool value)
     {
+        if (paused == value) return;
         paused = value;
         Tick();
     }
@@ -207,13 +213,14 @@ internal sealed class ClockFace : FrameworkElement
         var dpi = VisualTreeHelper.GetDpi(this);
         var line = new FormattedText(value,Id,FlowDirection.LeftToRight,
             new Typeface(size >= 20 ? display : text,FontStyles.Normal,bold ? FontWeights.Bold : FontWeights.SemiBold,FontStretches.Normal),
-            size,color,null,TextFormattingMode.Ideal,dpi.PixelsPerDip);
+            size,color,null,size < 18 ? TextOptions.GetTextFormattingMode(this) : TextFormattingMode.Ideal,dpi.PixelsPerDip);
         // Re-measure at the fitted size instead of squeezing glyphs horizontally.
         if (line.Width > width)
             line.SetFontSize(size * width / line.Width);
         double x = Math.Round((center.X-line.Width/2)*dpi.DpiScaleX)/dpi.DpiScaleX;
         double y = Math.Round((center.Y-line.Height/2)*dpi.DpiScaleY)/dpi.DpiScaleY;
-        dc.DrawText(line,new Point(x,y));
+        if (size >= 32) dc.DrawGeometry(color,null,line.BuildGeometry(new Point(x,y)));
+        else dc.DrawText(line,new Point(x,y));
     }
 
     private Point Center(int i) => style switch

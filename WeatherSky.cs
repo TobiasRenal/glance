@@ -1,37 +1,76 @@
 using System;
 using System.Windows.Media;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal sealed partial class WeatherWindow
 {
     private readonly record struct Sky(uint Top, uint Horizon, uint Bottom, bool Light = false);
 
-    private static Sky SkyFor(Weather.Snapshot snapshot, DateTime local)
-    {
-        int? code = snapshot.Current.Weather_code;
-        int index = Array.FindIndex(snapshot.Daily.Time, t => t.Date == local.Date);
-        bool day = snapshot.Current.Is_day == 1;
-        if (index >= 0 && snapshot.Daily.Sunrise[index] is DateTime rise &&
-            snapshot.Daily.Sunset[index] is DateTime set && rise < set)
-        {
-            day = local >= rise && local < set;
-            bool morning = local < rise + (set - rise) / 2;
-            double minutes = (local - (morning ? rise : set)).TotalMinutes;
-            if (!morning) minutes = -minutes;
-            // Keep the weather visible even during the warm twilight hours.
-            if (minutes is >= -35 and < 50)
-                return code switch
-                {
-                    >= 95 => new(0x28283F, 0x56506A, 0x807483),
-                    >= 51 => new(0x394B63, 0x69778B, 0x96898B),
-                    >= 3 => new(0x485B78, 0x81889B, 0xB59992),
-                    _ when morning => new(0x829FDC, 0xF4BCBA, 0xFFDEA9, true),
-                    _ => new(0x685998, 0xB26178, 0xCE8053)
-                };
-        }
+    private enum Daylight { Night, Dawn, Morning, Day, Evening, Dusk }
+    private Daylight period;
+    private bool NightIcon => period is Daylight.Night or Daylight.Dawn or Daylight.Dusk;
+    private DateTime localTime;
 
-        if (!day)
+    private static DateTime CityTime(Weather.Snapshot snapshot)
+    {
+        var utc = DateTime.UtcNow;
+        if (snapshot.Timezone is string id && TimeZoneInfo.TryFindSystemTimeZoneById(id,out var zone))
+            return TimeZoneInfo.ConvertTimeFromUtc(utc,zone);
+        return utc.AddSeconds(snapshot.Utc_offset_seconds);
+    }
+
+    private static Daylight PeriodAt(Weather.Snapshot snapshot, DateTime local)
+    {
+        int i = Array.FindIndex(snapshot.Daily.Time, t => t.Date == local.Date);
+        if (i < 0 || snapshot.Daily.Sunrise[i] is not DateTime rise ||
+            snapshot.Daily.Sunset[i] is not DateTime set || rise >= set)
+            return snapshot.Current.Is_day == 1 ? Daylight.Day : Daylight.Night;
+        if (local < rise.AddMinutes(-35) || local >= set.AddMinutes(35)) return Daylight.Night;
+        if (local < rise) return Daylight.Dawn;
+        if (local >= set) return Daylight.Dusk;
+        double span = (set-rise).TotalHours;
+        if (local < rise.AddHours(Math.Min(3.5,span/3))) return Daylight.Morning;
+        if (local >= set.AddHours(-Math.Min(2,span/3))) return Daylight.Evening;
+        return Daylight.Day;
+    }
+
+    private void UpdateSkyTime()
+    {
+        if (data == null || !IsVisible || paused) return;
+        var now = CityTime(data);
+        if (PeriodAt(data,now) != period || layout == WeatherLayout.Sun || now.Date != localTime.Date)
+            Draw();
+    }
+
+    private static Sky SkyFor(int? code, Daylight phase)
+    {
+        if (phase is Daylight.Dawn or Daylight.Dusk)
+            return code switch
+            {
+                >= 95 => new(0x28283F,0x56506A,0x70627E),
+                >= 51 => new(0x394B63,0x596B85,0x806F7B),
+                >= 3 => new(0x394B68,0x69718A,0x937474),
+                _ when phase == Daylight.Dawn => new(0x354E89,0x85668E,0xAC776F),
+                _ => new(0x352F69,0x784F82,0xA25460)
+            };
+        if (phase == Daylight.Morning)
+            return code switch
+            {
+                >= 95 => new(0x424966,0x645F7E,0x826B80),
+                >= 51 => new(0x91A5BC,0xC4CAD4,0xE8D2C6,true),
+                >= 3 => new(0x9EBBD8,0xD2D6E1,0xF9DEC5,true),
+                _ => new(0x83B8EE,0xFFD0B7,0xFFE7B0,true)
+            };
+        if (phase == Daylight.Evening)
+            return code switch
+            {
+                >= 95 => new(0x33354F,0x57526C,0x896173),
+                >= 51 => new(0x485672,0x6C6A81,0x926F75),
+                >= 3 => new(0x999EC7,0xE2B5AE,0xF6CA9C,true),
+                _ => new(0x9995DC,0xFFAD8B,0xFFD28E,true)
+            };
+        if (phase == Daylight.Night)
             return code switch
             {
                 >= 95 => new(0x100F22, 0x2E2948, 0x48415E),
@@ -59,10 +98,15 @@ internal sealed partial class WeatherWindow
     private static Color SkyColor(uint rgb) =>
         Color.FromArgb(248, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 
-    private void ApplySky()
+    private void ApplySky(DateTime? previewTime)
     {
+        if (data != null)
+        {
+            localTime = previewTime ?? CityTime(data);
+            period = PeriodAt(data,localTime);
+        }
         var sky = data == null ? new Sky(0x124C89,0x326BA4,0x478BCC)
-            : SkyFor(data, DateTime.UtcNow.AddSeconds(data.Utc_offset_seconds));
+            : SkyFor(data.Current.Weather_code,period);
         Foreground = sky.Light ? new SolidColorBrush(Color.FromRgb(12,36,58)) : Brushes.White;
         card.Background = new LinearGradientBrush(new GradientStopCollection
         {

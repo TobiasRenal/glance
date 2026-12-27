@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {

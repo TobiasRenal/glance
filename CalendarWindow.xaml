@@ -1,4 +1,5 @@
-<Window x:Class="BatteryWidget.CalendarWindow"
+<Window x:Class="Glance.CalendarWindow"
+    xmlns:local="clr-namespace:Glance"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Glance · Kalender" Width="412" Height="200" WindowStyle="None"
@@ -47,9 +48,11 @@
                     <TextBlock x:Name="MonthLabel" FontWeight="SemiBold" FontSize="13"/>
                     <TextBlock x:Name="DayLabel" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource Red}"/>
                 </StackPanel>
-                <Button x:Name="BigNumber" FontFamily="{DynamicResource WidgetDisplay}" FontSize="72"
+                <Button x:Name="BigNumber" FontFamily="{DynamicResource WidgetDisplay}" FontSize="72" TextOptions.TextFormattingMode="Ideal"
                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-4,25,0,0"
-                    ToolTip="Kembali ke hari ini" Click="GoToday"/>
+                    ToolTip="Kembali ke hari ini" Click="GoToday">
+                    <local:DisplayNumber x:Name="DateNumber"/>
+                </Button>
                 <Button x:Name="Summary" HorizontalAlignment="Left" VerticalAlignment="Bottom" Padding="1,2"
                     Click="ChooseCity">
                     <StackPanel x:Name="WeatherPanel" Orientation="Horizontal">
@@ -90,7 +93,7 @@
                     Width="23" Height="23" HorizontalAlignment="Right" Background="{DynamicResource Chip}"
                     ToolTip="Tambah tugas" AutomationProperties.Name="Tambah tugas" Click="AddTask"/>
                 <StackPanel x:Name="NumberPanel" Grid.Row="1" Orientation="Horizontal">
-                    <TextBlock x:Name="Number" FontFamily="{DynamicResource WidgetDisplay}" FontSize="42"
+                    <local:DisplayNumber x:Name="Number" FontFamily="{DynamicResource WidgetDisplay}" FontSize="42"
                                VerticalAlignment="Center" Margin="-2,-8,6,0"/>
                     <Button x:Name="Today" Content="Hari ini" Foreground="{DynamicResource Red}" FontSize="12"
                             Height="23" Padding="5,0" VerticalAlignment="Center" Click="GoToday"/>

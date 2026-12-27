@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal sealed partial class WeatherWindow
 {
@@ -39,16 +39,18 @@ internal sealed partial class WeatherWindow
     private void SunCard(Weather.Snapshot snapshot)
     {
         var days = snapshot.Daily;
-        var now = snapshot.Current.Time;
-        if (days.Sunrise[0] is not DateTime rise || days.Sunset[0] is not DateTime set || rise >= set)
+        var now = localTime;
+        int i = Array.FindIndex(days.Time,d => d.Date == now.Date);
+        if (i < 0 || i+1 >= days.Sunrise.Length || i+1 >= days.Sunset.Length ||
+            days.Sunrise[i] is not DateTime rise || days.Sunset[i] is not DateTime set || rise >= set)
         {
             Label("Matahari",18,18,18,160);
             Label("Jadwal tidak tersedia",18,80,15,164);
             return;
         }
         bool day = now >= rise && now < set;
-        DateTime? next = day ? set : now < rise ? rise : days.Sunrise[1];
-        DateTime? following = day ? days.Sunrise[1] : now < rise ? set : days.Sunset[1];
+        DateTime? next = day ? set : now < rise ? rise : days.Sunrise[i+1];
+        DateTime? following = day ? days.Sunrise[i+1] : now < rise ? set : days.Sunset[i+1];
         Label(day ? "TERBENAM" : "TERBIT",47,14,17,135);
         Put(new Path { Fill=Foreground,Data=Geometry.Parse("M4,13 A7,7 0 0 1 18,13 Z") },18,17);
         Put(new Path { Stroke=Foreground,StrokeThickness=1.5,Data=Geometry.Parse("M0,15 H22 M4,18 H18 M11,0 V4 M2,4 L5,7 M20,4 L17,7") },18,17);

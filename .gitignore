@@ -2,3 +2,8 @@ bin/
 obj/
 .vs/
 *.user
+Releases/
+*.pfx
+*.p12
+*.key
+*_wpftmp.csproj

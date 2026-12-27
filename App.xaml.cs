@@ -4,7 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class App : Application
 {
@@ -18,6 +18,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Both legacy and current builds use the same settings and must not run together.
         instance = new Mutex(false, @"Local\BatteryWidget.795CA175-003B-4580-AAF2-CEFFEF067D77", out bool first);
         if (!first)
         {
@@ -31,6 +32,7 @@ public partial class App : Application
         base.OnStartup(e);
         MainWindow = new MainWindow();
         MainWindow.Show();
+        Updates.Start();
         if (System.Array.IndexOf(e.Args, "--add-clock") >= 0)
             Dispatcher.InvokeAsync(() => ((MainWindow)MainWindow).SetClock(true));
         if (System.Array.IndexOf(e.Args, "--add-calendar") >= 0)

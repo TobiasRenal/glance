@@ -2,7 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace BatteryWidget;
+namespace Glance;
 
 public partial class MainWindow
 {
@@ -76,7 +76,8 @@ public partial class MainWindow
         }
     }
 
-    internal WeatherCity? City => settings.City;
+    internal WeatherCity? ManualCity => settings.City;
+    internal WeatherCity? City => AutoWeather ? detectedCity ?? ManualCity : ManualCity;
 
     internal void ChooseCity(object sender, RoutedEventArgs e)
     {
@@ -89,8 +90,9 @@ public partial class MainWindow
             else if (calendar != null) picker.Owner = calendar;
             else if (IsVisible) picker.Owner = this;
             if (picker.ShowDialog() != true) return;
-            if (settings.City != picker.Selected) WeatherCache.Clear();
-            settings = settings with { City = picker.Selected };
+            if (AutoWeather) ResetDetection();
+            if (City != picker.Selected || AutoWeather) WeatherCache.Clear();
+            settings = settings with { City = picker.Selected, AutomaticWeather = false };
             SavePreferences();
             calendar?.RefreshWeather();
             weatherView?.Refresh();

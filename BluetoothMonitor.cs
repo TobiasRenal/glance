@@ -8,7 +8,7 @@ using Windows.Devices.Bluetooth.GenericAttributeProfile;
 using Windows.Devices.Enumeration;
 using Windows.Storage.Streams;
 
-namespace BatteryWidget;
+namespace Glance;
 
 internal record Peripheral(string Name, string Icon, int? Level)
 {
