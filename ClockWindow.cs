@@ -76,8 +76,7 @@ internal sealed class ClockWindow : Window
         layout = style;
         cities = selection;
         Motion.Stop();
-        Width = style == ClockLayout.WorldRow ? WidgetSettings.DoubleWidth : WidgetSettings.RowHeight;
-        Height = WidgetSettings.RowHeight;
+        WidgetFeedback.SetSize(this, style == ClockLayout.WorldRow ? WidgetSettings.DoubleWidth : WidgetSettings.RowHeight, WidgetSettings.RowHeight);
         face.Configure(style, selection);
         if (!IsVisible) return;
         UpdateLayout();

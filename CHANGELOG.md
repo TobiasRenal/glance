@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## 0.1.1-beta · 2 Januari 2027
+
+- Baterai, Kalender, Cuaca, dan Jam otomatis mengecil di layar dengan ruang terbatas. Glance memperhitungkan skala Windows saat kamu pindah monitor.
+- Bingkai, efek blur, dan jarak tarikan untuk mengganti ukuran ikut menyesuaikan.
+
 ## 0.1.0-beta · 28 Desember 2026
 
 - Setelah instalasi berhasil, klik **Mulai gunakan Glance** untuk membuka widget. Layar selamat datang hanya muncul saat pertama kali dibuka oleh installer.

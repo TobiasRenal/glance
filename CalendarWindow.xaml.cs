@@ -45,6 +45,7 @@ public partial class CalendarWindow : Window
         Loaded += (_, _) => { Motion.Fit(); PositionGlass(); CheckDate(); RefreshWeather(); };
         weatherTimer.Tick += (_, _) => RefreshWeather();
         LocationChanged += (_, _) => PositionGlass();
+        SizeChanged += (_, _) => PositionGlass();
         DpiChanged += (_, _) => Dispatcher.InvokeAsync(() => { Motion.Fit(); PositionGlass(); });
         midnight.Tick += (_, _) => CheckDate();
         Closed += (_, _) => { midnight.Stop(); StopWeather(); glass.Dispose(); };
@@ -81,7 +82,7 @@ public partial class CalendarWindow : Window
         if (!blurred || !IsVisible) return;
         try
         {
-            glass.Resize(Width, Height, 24, VisualTreeHelper.GetDpi(this).DpiScaleX);
+            glass.Resize(Width, Height, 24 * WidgetFeedback.CardScale(this), VisualTreeHelper.GetDpi(this).DpiScaleX);
             glass.Position(true);
         }
         catch (Exception e)

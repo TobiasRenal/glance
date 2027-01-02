@@ -18,8 +18,7 @@ public partial class CalendarWindow
         bool full = layout == CalendarLayout.Full;
         bool small = layout == CalendarLayout.Date;
         Motion.Stop();
-        Width = full || Wide ? WidgetSettings.DoubleWidth : WidgetSettings.RowHeight;
-        Height = WidgetSettings.RowHeight;
+        WidgetFeedback.SetSize(this, full || Wide ? WidgetSettings.DoubleWidth : WidgetSettings.RowHeight, WidgetSettings.RowHeight);
         Surface.Padding = full ? new Thickness(18,10,18,10) : new Thickness(16,14,16,14);
         LeftColumn.Width = full ? new GridLength(166) : Wide ? new GridLength(147) : new GridLength(1, GridUnitType.Star);
         ((Grid)Surface.Child).ColumnDefinitions[1].Width = Wide || full ? new GridLength(1, GridUnitType.Star) : new GridLength(0);

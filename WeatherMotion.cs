@@ -38,7 +38,7 @@ internal sealed partial class WeatherWindow
     {
         StopSky();
         if (paused || data?.Current.Weather_code is not int code) return;
-        double width = Width-2, height = Height-2;
+        double width = DesignWidth-2, height = DesignHeight-2;
         atmosphere.Clip = new RectangleGeometry(new Rect(0,0,width,height),23,23);
         bool moving = SystemParameters.ClientAreaAnimation && !stale;
         if (code == 0 || (code <= 2 && period == Daylight.Night)) AddSkyLight(width,height,code,moving);

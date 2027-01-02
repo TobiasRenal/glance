@@ -69,6 +69,11 @@ public partial class MainWindow
             if(!ok) throw new Exception(name);
             File.AppendAllText(Path.Combine(folder,"checks.txt"),name+Environment.NewLine);
         }
+        Check(WidgetFeedback.ScreenScale(1200 / 1.25) == 1 &&
+              WidgetFeedback.ScreenScale(768) == .8 &&
+              WidgetFeedback.ScreenScale(1080 / 1.5) == .75 &&
+              WidgetFeedback.ScreenScale(480) == .65 &&
+              WidgetFeedback.ScreenScale(1440) == 1, "Widget scaling at reference, compact and high DPI sizes");
         void Render(Window v,string name)
         {
             v.UpdateLayout();

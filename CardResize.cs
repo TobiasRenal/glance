@@ -79,7 +79,7 @@ public partial class MainWindow
             int dx = cursor.X - start.X, dy = cursor.Y - start.Y;
             double distance = (Math.Abs(dx) >= Math.Abs(dy) ? dx : dy) / resizeScale;
             int current = CardPreset;
-            int next = PresetForDrag(initialPreset, current, distance);
+            int next = PresetForDrag(initialPreset, current, distance / WidgetFeedback.CardScale(view));
             if (view is ClockWindow) next = Math.Min(100,next);
             if (current == next) return;
 

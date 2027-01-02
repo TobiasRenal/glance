@@ -98,7 +98,7 @@ public partial class MainWindow
         int x = edge.HasFlag(Edge.Left) ? -dx : edge.HasFlag(Edge.Right) ? dx : 0;
         int y = edge.HasFlag(Edge.Top) ? -dy : edge.HasFlag(Edge.Bottom) ? dy : 0;
         double distance = (Math.Abs(x) >= Math.Abs(y) ? x : y) / Scale;
-        int size = PresetForDrag(initialSize, settings.Size, distance);
+        int size = PresetForDrag(initialSize, settings.Size, distance / WidgetFeedback.CardScale(this));
         if (size == settings.Size) return;
 
         settings = settings with { Size = size };
@@ -150,9 +150,8 @@ public partial class MainWindow
         double span = WidgetSettings.DoubleWidth;
         double width = settings.Size == 80 ? unit : span;
         double height = settings.Size == 120 ? span : unit;
-        bool changed = Width != width || Height != height;
-        Width = Panel.Width = width;
-        Height = Panel.Height = height;
+        bool changed = Panel.Width != width || Panel.Height != height;
+        WidgetFeedback.SetSize(this, width, height);
         LayoutBattery();
         if (changed && IsLoaded) WidgetFeedback.Reveal(Devices);
     }
@@ -168,7 +167,7 @@ public partial class MainWindow
         DeviceScroll.VerticalScrollBarVisibility = (list || grid) && overflow
             ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         Devices.VerticalAlignment = list ? VerticalAlignment.Top : VerticalAlignment.Center;
-        double available = Width - (list ? 34 : 22);
+        double available = Panel.Width - (list ? 34 : 22);
         if ((grid || list) && overflow) available -= SystemParameters.VerticalScrollBarWidth;
         int columns = list ? 1 : grid ? Math.Min(count, 2) : count;
         double cell = list ? available : Math.Floor(available / (grid ? 2 : 4));

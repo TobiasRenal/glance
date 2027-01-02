@@ -72,13 +72,16 @@ internal sealed partial class WeatherWindow : Window
         return IntPtr.Zero;
     }
 
+    private double DesignWidth => ((FrameworkElement)Content).Width;
+    private double DesignHeight => ((FrameworkElement)Content).Height;
+
     internal void SetLayout(WeatherLayout value)
     {
         Motion.Stop();
         bool changed = layout != value;
         layout = value;
-        Width = value is WeatherLayout.Summary or WeatherLayout.Sun or WeatherLayout.Air ? WidgetSettings.RowHeight : WidgetSettings.DoubleWidth;
-        Height = value == WeatherLayout.Daily ? WidgetSettings.DoubleWidth : WidgetSettings.RowHeight;
+        WidgetFeedback.SetSize(this, value is WeatherLayout.Summary or WeatherLayout.Sun or WeatherLayout.Air ? WidgetSettings.RowHeight : WidgetSettings.DoubleWidth,
+            value == WeatherLayout.Daily ? WidgetSettings.DoubleWidth : WidgetSettings.RowHeight);
         if (!IsVisible) return;
         UpdateLayout();
         Motion.Fit();
@@ -134,22 +137,22 @@ internal sealed partial class WeatherWindow : Window
             $" · {data.Current.Time:dd/MM HH:mm}\n{Details(data.Current)}\nKualitas udara · CAMS / Open-Meteo");
         if (data == null)
         {
-            DrawIcon(Width/2-16,Height/2-54,2,false);
+            DrawIcon(DesignWidth/2-16,DesignHeight/2-54,2,false);
             if (city == null || stale)
             {
                 var action = new Button { Content = message, Foreground = Brushes.White, FontSize = 16,
                     Background = Brushes.Transparent, BorderThickness = new Thickness(0), Width = 140, Height = 34 };
                 action.Click += (s,e) => { if (city == null) host.ChooseCity(s,e); else Refresh(); };
-                Put(action, Width/2-71, Height/2-11);
+                Put(action, DesignWidth/2-71, DesignHeight/2-11);
             }
-            else Label(message,0,Height/2-6,16,Width-2,TextAlignment.Center);
-            Label(stale ? "Cuaca belum tersedia" : city?.Name ?? "Cuaca",8,Height/2+24,13,Width-18,TextAlignment.Center,.8);
+            else Label(message,0,DesignHeight/2-6,16,DesignWidth-2,TextAlignment.Center);
+            Label(stale ? "Cuaca belum tersedia" : city?.Name ?? "Cuaca",8,DesignHeight/2+24,13,DesignWidth-18,TextAlignment.Center,.8);
             return;
         }
         if (layout == WeatherLayout.Sun) SunCard(data);
         else if (layout == WeatherLayout.Air) AirCard(data.Current);
         else Forecast(data);
-        if (stale) Label($"Cache · {data.Current.Time:dd/MM HH:mm}",8,Height-20,11,Width-18,TextAlignment.Center);
+        if (stale) Label($"Cache · {data.Current.Time:dd/MM HH:mm}",8,DesignHeight-20,11,DesignWidth-18,TextAlignment.Center);
     }
 
     private void Put(UIElement element, double x, double y)
@@ -208,7 +211,7 @@ internal sealed partial class WeatherWindow : Window
         bool small = layout == WeatherLayout.Summary;
         Label(city!.Name,19,12,18,small ? 129 : 310);
         Label(Temp(c.Temperature_2m),17,31,small ? 44 : 54,small ? 112 : 178);
-        DrawIcon(Width-50,14,c.Weather_code,NightIcon);
+        DrawIcon(DesignWidth-50,14,c.Weather_code,NightIcon);
         string high = Temp(days.Temperature_2m_max[0]), low = Temp(days.Temperature_2m_min[0]);
         int first = Array.FindIndex(hours.Time, t => t > c.Time);
         if (small)

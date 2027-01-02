@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $dir = Join-Path $root ("bin\Perf-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
-Get-ChildItem -Path "$root\*" -File -Include *.cs,*.csproj,*.xaml,*.manifest,*.ico,*.png,*.tsv | Copy-Item -Destination $dir
+Get-ChildItem -Path "$root\*" -File -Include *.cs,Glance.csproj,*.xaml,*.manifest,*.ico,*.png,*.tsv | Copy-Item -Destination $dir
 Copy-Item "$root\Fonts" -Destination $dir -Recurse
 function Update-ProbeSource($file, $pattern, $replacement) {
     $path = Join-Path $dir $file

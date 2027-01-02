@@ -16,9 +16,11 @@ Glance menaruh jawabannya di desktop Windows. Pilih widget yang kamu butuhkan, g
 
 *Cuplikan dari Glance dengan data contoh.*
 
-**[Glance 0.1.0-beta](https://github.com/TobiasRenal/glance/releases/tag/v0.1.0-beta) sudah bisa dicoba.** Pilih [installer Windows](https://github.com/TobiasRenal/glance/releases/download/v0.1.0-beta/TobiasRenal.Glance-win-Setup.exe) atau [ZIP portable](https://github.com/TobiasRenal/glance/releases/download/v0.1.0-beta/TobiasRenal.Glance-win-Portable.zip) kalau mau langsung pakai tanpa instalasi.
+**[Glance 0.1.1-beta](https://github.com/TobiasRenal/glance/releases/tag/v0.1.1-beta) sudah bisa dicoba.** Pilih [installer Windows](https://github.com/TobiasRenal/glance/releases/download/v0.1.1-beta/TobiasRenal.Glance-win-Setup.exe) atau [ZIP portable](https://github.com/TobiasRenal/glance/releases/download/v0.1.1-beta/TobiasRenal.Glance-win-Portable.zip) kalau mau langsung pakai tanpa instalasi.
 
-Beta ini belum ditandatangani secara digital. Windows bisa menampilkan **Unknown publisher**. Sebelum membuka file, cocokkan [checksum SHA-256](https://github.com/TobiasRenal/glance/releases/download/v0.1.0-beta/SHA256SUMS.txt) sesuai petunjuk di halaman rilis.
+Sudah pakai Glance dari installer? Buka **Pengaturan → Tentang → Cek pembaruan**. Setelah unduhan siap, keluar dari Glance lewat ikon di tray lalu buka lagi.
+
+Beta ini belum ditandatangani secara digital. Windows bisa menampilkan **Unknown publisher**. Sebelum membuka file, cocokkan [checksum SHA-256](https://github.com/TobiasRenal/glance/releases/download/v0.1.1-beta/SHA256SUMS.txt) sesuai petunjuk di halaman rilis.
 
 ## Empat widget. Sesuka kamu.
 

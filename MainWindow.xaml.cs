@@ -27,7 +27,7 @@ public partial class MainWindow : Window
         alertTimer.Tick += (_,_) => CheckAlerts();
         Loaded += (_,_) => Dispatcher.InvokeAsync(CheckAlerts);
 
-        Panel.SizeChanged += (_, _) => UpdateGlass();
+        SizeChanged += (_, _) => UpdateGlass();
         Closing += (_, _) => { SavePlacement(); StopDesktop(); StopInteraction(); StopMonitoring(); frost.Dispose(); };
     }
 
@@ -145,7 +145,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            frost.Resize(Panel.ActualWidth, Panel.ActualHeight, Panel.CornerRadius.TopLeft,
+            frost.Resize(Width, Height, Panel.CornerRadius.TopLeft * WidgetFeedback.CardScale(this),
                 VisualTreeHelper.GetDpi(this).DpiScaleX);
         }
         catch (Exception e) { DisableGlass(e); }

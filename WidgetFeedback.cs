@@ -12,7 +12,29 @@ internal static class WidgetFeedback
         scale <= 1.25 || (shortEdge <= 1080 && scale < 1.5)
             ? TextFormattingMode.Display : TextFormattingMode.Ideal;
 
-    internal static void AttachTypography(Window window)
+    // Reference desktop is 1536 x 960 DIPs. Keep a floor for small text.
+    internal static double ScreenScale(double shortEdgeDip) =>
+        Math.Clamp(shortEdgeDip / 960, .65, 1);
+
+    internal static double CardScale(Window window) =>
+        ((FrameworkElement)window.Content).LayoutTransform.Value.M11;
+
+    internal static void SetSize(Window window, double width, double height)
+    {
+        var root = (FrameworkElement)window.Content;
+        root.Width = width;
+        root.Height = height;
+        var edge = PresentationSource.FromVisual(window) is HwndSource source
+            ? MainWindow.ShortEdge(MainWindow.TextMonitor(source.Handle)) / VisualTreeHelper.GetDpi(window).DpiScaleX
+            : Math.Min(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight);
+        var scale = ScreenScale(edge);
+        if (CardScale(window) != scale)
+            root.LayoutTransform = scale == 1 ? Transform.Identity : new ScaleTransform(scale, scale);
+        window.Width = width * scale;
+        window.Height = height * scale;
+    }
+
+    internal static void AttachTypography(Window window, bool widget = false)
     {
         window.UseLayoutRounding = true;
         window.SnapsToDevicePixels = true;
@@ -29,6 +51,9 @@ internal static class WidgetFeedback
             monitor = current;
             var dpi = VisualTreeHelper.GetDpi(window);
             TextOptions.SetTextFormattingMode(window, Formatting(dpi.PixelsPerDip, MainWindow.ShortEdge(monitor)));
+            if (widget && window.Content is FrameworkElement root &&
+                double.IsFinite(root.Width) && double.IsFinite(root.Height))
+                SetSize(window, root.Width, root.Height);
         }
         window.SourceInitialized += (_,_) =>
         {
@@ -47,7 +72,7 @@ internal static class WidgetFeedback
     // Animate only the content. Keep the native window, blur and resize hit areas fixed.
     internal static void Attach(Window window, UIElement content)
     {
-        AttachTypography(window);
+        AttachTypography(window, widget: true);
 
         var scale = new ScaleTransform();
         content.RenderTransformOrigin = new Point(.5,.5);
