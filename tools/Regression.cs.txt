@@ -133,6 +133,8 @@ public partial class MainWindow
         Check(fullyCovered && !partlyCovered,"Native coverage: full and partial overlap");
         preferences.Close();
         Render(calendar!,"calendar");
+        settings = settings with { Size = 80 };
+        ApplyBatterySize();
         await DisplayDevices(new[]{new Peripheral("Earbuds","\uE7F6",82),new Peripheral("Mouse","\uE962",65),
             new Peripheral("Keyboard","\uE765",94)});
         await Task.Delay(700);
@@ -140,6 +142,13 @@ public partial class MainWindow
         await DisplayDevices(Array.Empty<Peripheral>());
         foreach(Window view in new Window[]{this,calendar!,weatherView!,clockView!})
         {
+            var root = (FrameworkElement)view.Content;
+            Check(double.IsFinite(root.Width) && double.IsFinite(root.Height) &&
+                Math.Abs(root.Width * WidgetFeedback.CardScale(view) - view.Width) < .01 &&
+                Math.Abs(root.Height * WidgetFeedback.CardScale(view) - view.Height) < .01,
+                $"{view.GetType().Name} editor and window dimensions agree");
+            if (view == this)
+                Check(Panel.Width == root.Width && Panel.Height == root.Height, "Battery panel fits editor");
             var scale = VisualTreeHelper.GetDpi(view).PixelsPerDip;
             int edge = ShortEdge(TextMonitor(new System.Windows.Interop.WindowInteropHelper(view).Handle));
             Check(TextOptions.GetTextFormattingMode(view)==WidgetFeedback.Formatting(scale,edge),

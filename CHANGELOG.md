@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 0.1.2-beta · 2 Januari 2027
+
+- Isi widget Baterai ukuran kecil kembali pas di tengah tanpa terpotong.
+- Ikon Cuaca kembali di kanan atas tanpa menimpa nama kota.
+- Kalender dan Jam juga menghitung ukuran setelah lapisan edit terpasang.
+
 ## 0.1.1-beta · 2 Januari 2027
 
 - Baterai, Kalender, Cuaca, dan Jam otomatis mengecil di layar dengan ruang terbatas. Glance memperhitungkan skala Windows saat kamu pindah monitor.

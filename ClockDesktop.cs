@@ -20,6 +20,7 @@ public partial class MainWindow
         if (!show) { DismissCard(clockView); return; }
         if (clockView != null) { KeepCard(clockView); return; }
         var view = clockView = new ClockWindow(this);
+        AttachEditor(view);
         ApplyClock();
         var work = SystemParameters.WorkArea;
         view.Left = settings.ClockX ?? work.Left + 12;
@@ -32,7 +33,6 @@ public partial class MainWindow
             SavePreferences();
         };
         settings = settings with { ClockVisible = true };
-        AttachEditor(view);
         view.Show();
         QueuePlacement();
         SavePreferences();

@@ -151,6 +151,8 @@ public partial class MainWindow
         double width = settings.Size == 80 ? unit : span;
         double height = settings.Size == 120 ? span : unit;
         bool changed = Panel.Width != width || Panel.Height != height;
+        Panel.Width = width;
+        Panel.Height = height;
         WidgetFeedback.SetSize(this, width, height);
         LayoutBattery();
         if (changed && IsLoaded) WidgetFeedback.Reveal(Devices);

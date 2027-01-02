@@ -17,6 +17,7 @@ public partial class MainWindow
         if (!show) { DismissCard(weatherView); return; }
         if (weatherView != null) { KeepCard(weatherView); return; }
         var view = weatherView = new WeatherWindow(this);
+        AttachEditor(view);
         view.SetLayout(settings.WeatherLayout);
         var area = SystemParameters.WorkArea;
         view.Left = settings.WeatherX ?? area.Left + 12;
@@ -31,7 +32,6 @@ public partial class MainWindow
         };
 
         settings = settings with { WeatherVisible = true };
-        AttachEditor(view);
         view.Show();
         QueuePlacement();
         SavePreferences();

@@ -37,6 +37,7 @@ public partial class MainWindow
 
         var view = new CalendarWindow(this, lightMode);
         calendar = view;
+        AttachEditor(view);
         view.SetLayout(settings.CalendarLayout);
         var area = SystemParameters.WorkArea;
         view.Left = settings.CalendarX ?? (Left < area.Left + area.Width / 2
@@ -50,7 +51,6 @@ public partial class MainWindow
             settings = settings with { CalendarVisible = false };
             SavePreferences();
         };
-        AttachEditor(view);
         view.Show();
         QueueCardFit();
         QueuePlacement();
